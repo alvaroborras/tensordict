@@ -227,6 +227,10 @@ def _gather(
         raise RuntimeError(
             f"Cannot gather tensordict with shape {input.shape} along dim {dim_orig}."
         )
+    if out is not None and out.batch_size != index.shape:
+        raise RuntimeError(
+            f"gather batch dimension mismatch, got {out.batch_size=} and {index.shape=}"
+        )
 
     # as torch.gather does, keep the size of the index on the batch dims where it
     # is smaller than the input; every leaf starts with the batch size

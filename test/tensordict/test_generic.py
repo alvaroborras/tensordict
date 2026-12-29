@@ -14434,10 +14434,14 @@ print("done")
 
         check(RuntimeError, "dtype", a=torch.full((3,), -1))
         check(KeyError, '"a" not found', b=-torch.ones(3))
-        with warnings.catch_warnings():
-            # torch resizes the copy that the lazy stack reads, and warns
-            warnings.filterwarnings("ignore", "An output with one or more elements")
-            check(RuntimeError, "batch dimension mismatch", a=-torch.ones(4))
+        check(RuntimeError, "batch dimension mismatch", a=-torch.ones(4))
+
+    def test_gather_out_batch_size_mismatch(self):
+        td = TensorDict(a=torch.ones(3, 4), batch_size=[3, 4])
+        out = torch.zeros_like(td)
+        with pytest.raises(RuntimeError, match="batch dimension mismatch"):
+            torch.gather(td, 1, torch.zeros(3, 2, dtype=torch.long), out=out)
+        assert torch.equal(out["a"], torch.zeros(3, 4))
 
     def test_gather_out_view_of_index(self):
         # #4155: the entries of a view at an index tensor are copies too, and a
